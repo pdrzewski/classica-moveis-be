@@ -4,6 +4,8 @@ import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 
 import sptech.classicamoveis.Colaborador.model.Colaborador;
 import sptech.classicamoveis.Colaborador.repository.ColaboradorRepository;
@@ -216,6 +218,7 @@ public class EstoqueService {
     }
 
     @Transactional
+    @CacheEvict(cacheNames = "estoque-produtos", allEntries = true)
     public List<InventarioProdutoDto> registrarContagemLote(
             Integer estabelecimentoId,
             Integer colaboradorId,
@@ -298,6 +301,7 @@ public class EstoqueService {
      * cria automaticamente um ajuste de entrada ou saída.
      */
     @Transactional
+    @CacheEvict(cacheNames = "estoque-produtos", allEntries = true)
     public InventarioProdutoDto registrarContagem(
             Integer estabelecimentoId,
             Integer produtoId,
@@ -463,6 +467,10 @@ public class EstoqueService {
         return inventario;
     }
 
+    @Cacheable(
+            cacheNames = "estoque-produtos",
+            key = "#estabelecimentoId == null ? 'geral' : #estabelecimentoId"
+    )
     public List<ProdutoEstoqueResponseDto> listarProdutosComSaldo(Integer estabelecimentoId) {
         List<Produto> produtos = produtoRepository.findAll();
         List<ProdutoEstoqueResponseDto> resposta = new ArrayList<>();

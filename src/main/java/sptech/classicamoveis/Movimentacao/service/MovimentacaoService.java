@@ -3,6 +3,7 @@ package sptech.classicamoveis.Movimentacao.service;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.transaction.annotation.Transactional;
 import sptech.classicamoveis.Colaborador.repository.ColaboradorRepository;
 import sptech.classicamoveis.Cliente.repository.ClienteRepository;
@@ -90,6 +91,7 @@ public class MovimentacaoService {
         return dtoList;
     }
 
+    @CacheEvict(cacheNames = "estoque-produtos", allEntries = true)
     public MovimentacaoResponseDto criar(MovimentacaoRequestDto requestDto) {
         validarMovimentacao(requestDto);
 
@@ -194,6 +196,7 @@ public class MovimentacaoService {
         return dto;
     }
 
+    @CacheEvict(cacheNames = "estoque-produtos", allEntries = true)
     public MovimentacaoResponseDto concluir(Integer id) {
 
         Movimentacao mov = movimentacaoRepository.findById(id)
@@ -230,6 +233,7 @@ public class MovimentacaoService {
         return dto;
     }
 
+    @CacheEvict(cacheNames = "estoque-produtos", allEntries = true)
     public MovimentacaoResponseDto cancelar(Integer id) {
         Movimentacao mov = movimentacaoRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Movimentação não encontrada"));

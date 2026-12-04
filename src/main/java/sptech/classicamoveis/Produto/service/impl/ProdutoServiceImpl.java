@@ -5,6 +5,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.cache.annotation.CacheEvict;
 import sptech.classicamoveis.Categoria.Categoria;
 import sptech.classicamoveis.Categoria.repository.CategoriaRepository;
 import sptech.classicamoveis.Estabelecimento.Estabelecimento;
@@ -98,6 +99,7 @@ public class ProdutoServiceImpl implements ProdutoService {
     }
 
     @Override
+    @CacheEvict(cacheNames = "estoque-produtos", allEntries = true)
     public ProdutoResponseDTO criar(ProdutoRequestDTO dto) {
         Fornecedor fornecedor = buscarFornecedorPorId(dto.fornecedorId());
         Categoria categoria = buscarCategoriaPorId(dto.categoriaId());
@@ -108,6 +110,7 @@ public class ProdutoServiceImpl implements ProdutoService {
     }
 
     @Override
+    @CacheEvict(cacheNames = "estoque-produtos", allEntries = true)
     public ProdutoResponseDTO atualizar(Integer id, ProdutoRequestDTO dto) {
         Produto produto = buscarEntidadePorId(id);
         Fornecedor fornecedor = buscarFornecedorPorId(dto.fornecedorId());
@@ -117,6 +120,7 @@ public class ProdutoServiceImpl implements ProdutoService {
     }
 
     @Override
+    @CacheEvict(cacheNames = "estoque-produtos", allEntries = true)
     public void deletar(Integer id) {
         produtoRepository.delete(buscarEntidadePorId(id));
     }
